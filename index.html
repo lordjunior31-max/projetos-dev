@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA // FRANCISCO ELIAS</title>
+    <style>
+        :root {
+            --neon-green: #00ff41;
+            --dark-bg: #050505;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--neon-green);
+            font-family: var(--font-mono);
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Background Dinâmico */
+        .background-grid {
+            position: fixed;
+            width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(to right, #00ff4111 1px, transparent 1px),
+                linear-gradient(to bottom, #00ff4111 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(600px) rotateX(60deg) translateY(-20%);
+            z-index: -1;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            from { background-position: 0 0; }
+            to { background-position: 0 1000px; }
+        }
+
+        .scanner-line {
+            position: fixed; width: 100%; height: 2px;
+            background: rgba(0, 255, 65, 0.3);
+            box-shadow: 0 0 15px var(--neon-green);
+            top: 0; animation: scan 6s linear infinite; z-index: 100;
+        }
+        @keyframes scan { 100% { top: 100%; } }
+
+        /* Hub Central */
+        .central-hub {
+            text-align: center;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 40px;
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            clip-path: polygon(0 15%, 5% 0, 95% 0, 100% 15%, 100% 85%, 95% 100%, 5% 100%, 0 85%);
+        }
+
+        .orbit-menu { margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            cursor: pointer;
+            font-family: var(--font-mono);
+            padding: 10px 20px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: var(--neon-green);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        /* Terminal */
+        .terminal-window {
+            position: absolute;
+            width: 600px; max-width: 90vw;
+            background: rgba(0, 15, 0, 0.98);
+            border: 1px solid var(--neon-green);
+            z-index: 20;
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hidden { transform: scale(0) rotate(-10deg); opacity: 0; pointer-events: none; }
+
+        .terminal-header {
+            background: var(--neon-green);
+            color: black;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .terminal-body { padding: 25px; min-height: 200px; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.4; }
+        .terminal-body::after { content: "█"; animation: blink 0.8s infinite; margin-left: 5px; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .close-btn { cursor: pointer; border: none; background: none; font-weight: bold; font-family: var(--font-mono); }
+    </style>
+</head>
+<body>
+
+    <div class="scanner-line"></div>
+    <div class="background-grid"></div>
+
+    <main>
+        <div class="central-hub">
+            <h1 style="letter-spacing: 2px; font-size: 1.8rem;">FRANCISCO_ELIAS.V1</h1>
+            <p id="status-text">> SISTEMA ONLINE</p>
+            
+            <nav class="orbit-menu">
+                <button onclick="loadModule('sobre')">SOBRE</button>
+                <button onclick="loadModule('especialidade')">ESPECIALIDADE</button>
+                <button onclick="loadModule('contato')">CONTATO</button>
+            </nav>
+        </div>
+
+        <div id="display-terminal" class="terminal-window hidden">
+            <div class="terminal-header">
+                <span id="terminal-title">CONSOLE</span>
+                <button onclick="closeModule()" class="close-btn">[X]</button>
+            </div>
+            <div id="terminal-content" class="terminal-body"></div>
+        </div>
+    </main>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTypeSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.03);
+        }
+
+        const modules = {
+            sobre: "> ANALISANDO IDENTIDADE...\n\nNOME: Francisco Elias de Sousa Junior\nLOCAL: Fortaleza – CE, Brazil\n\n> DESCRIÇÃO TÉCNICA DA ESTRUTURA:\nEsta interface foi desenvolvida utilizando arquitetura purista (Vanilla Stack):\n- HTML5 Semântico para estruturação de dados.\n- CSS3 Moderno com animações via Keyframes e Perspectiva 3D.\n- JavaScript Assíncrono para manipulação dinâmica de DOM.\n- Web Audio API para síntese sonora em tempo real.\n\nSTATUS: Interface Imersiva de Alta Performance.",
+            especialidade: "> CARREGANDO SKILLS_CORE.bin\n\n1. Web Developer Front-End\n2. Web Developer Back-End\n3. Web Developer Full-Stack\n\n> FOCO: Desenvolvimento de sistemas escaláveis e interfaces personalizadas.",
+            contato: "> ABRINDO PROTOCOLOS DE COMUNICAÇÃO\n\nTEL: +55 85 92184-6514\nZAP: +55 85 99104-0221\nEMAIL_01: lordjunior31@gmail.com\nEMAIL_02: elijr100@hotmail.com\n\n> AGUARDANDO COMANDO DE REDE..."
+        };
+
+        let isTyping = false;
+
+        function loadModule(name) {
+            if (isTyping) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const terminal = document.getElementById('display-terminal');
+            const content = document.getElementById('terminal-content');
+            document.getElementById('status-text').innerText = `> EXECUTANDO ${name.toUpperCase()}...`;
+            
+            content.innerHTML = "";
+            terminal.classList.remove('hidden');
+
+            let i = 0;
+            const text = modules[name];
+            isTyping = true;
+
+            function typing() {
+                if (i < text.length) {
+                    content.innerHTML += text.charAt(i) === "\n" ? "<br>" : text.charAt(i);
+                    playTypeSound();
+                    i++;
+                    setTimeout(typing, 20); // Um pouco mais rápido para textos longos
+                } else {
+                    isTyping = false;
+                }
+            }
+            typing();
+        }
+
+        function closeModule() {
+            document.getElementById('display-terminal').classList.add('hidden');
+            document.getElementById('status-text').innerText = "> SISTEMA ONLINE";
+        }
+    </script>
+</body>
+</html>
